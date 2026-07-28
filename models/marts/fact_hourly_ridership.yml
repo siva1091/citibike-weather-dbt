@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: fact_hourly_ridership
+    description: >
+      Hour-of-day trip counts (grain: date + hour), joined to the actual
+      weather reading at that hour (not the day's overall dominant
+      condition). Since weather readings occur roughly every 1-3 hours
+      (not every hour), gaps are forward-filled from the last known
+      reading — a documented approximation, not a fully time-matched
+      ASOF JOIN. Hour spine and incremental lookback window are both
+      driven by existing env-var-configured date range vars, not
+      hardcoded constants.
+    columns:
+      - name: hourly_key
+        tests:
+          - unique
+          - not_null
+      - name: temp_c
+        description: Forward-filled temperature at this hour.
+      - name: humidity_pct
+        description: Forward-filled humidity at this hour.
+      - name: wind_speed
+        description: Forward-filled wind speed at this hour.
+      - name: dbt_load_run_time
+        description: ETL_Data_Load_Date_Time          

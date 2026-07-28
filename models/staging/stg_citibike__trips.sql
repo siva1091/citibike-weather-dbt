@@ -25,7 +25,13 @@ cleaned as (
         try_cast(gender as number)                      as gender_code,
         nullif(trim(col_13_unused), '')                 as membership_plan_type
 
-    from source
+    from source 
+  where 
+  --- Remove records that refer to cities other than NYC.
+  coalesce(cast(try_cast(start_station_latitude as float) as int), 0) in (0, 40, 41)
+      and coalesce(cast(try_cast(end_station_latitude as float) as int), 0) in (0, 40, 41)
+    
+
   qualify row_number() over (
         partition by starttime, stoptime, bikeid, start_station_id
         order by _file_row_number
