@@ -60,3 +60,4 @@ snapshots:
 vars:
   dim_date_start_date: "{{ env_var('DBT_DIM_DATE_START_DATE', '2010-01-01') }}"
   dim_date_end_date: "{{ env_var('DBT_DIM_DATE_END_DATE', '2030-01-01') }}"      
+  daily_ridership_lookback_days: "{{ env_var('DBT_DAILY_RIDERSHIP_LOOKBACK_DAYS', '7') }}"

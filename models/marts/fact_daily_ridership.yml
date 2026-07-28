@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: fact_daily_ridership
+    description: >
+      Daily grain fact — one row per calendar date — aggregating
+      fact_trips and joining to int_weather_daily. This is the model
+      Power BI connects to for the weather-vs-ridership dashboard.
+    columns:
+      - name: date_key
+        description: FK to dim_date. Primary grain of this table.
+        tests:
+          - unique
+          - not_null
+
+      - name: trip_count
+        tests:
+          - not_null
+
+      - name: avg_trip_duration_sec
+      - name: subscriber_trip_count
+      - name: customer_trip_count
+
+      - name: avg_rider_age
+        description: Approximate average rider age (current year minus birth year) — not age at time of trip.
+
+      - name: male_trip_count
+      - name: female_trip_count
+
+      - name: avg_temp_c
+      - name: min_temp_c
+      - name: max_temp_c
+      - name: avg_humidity_pct
+      - name: avg_wind_speed
+      - name: avg_cloud_pct
+
+      - name: had_precipitation
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+
+      - name: dominant_condition
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Rainy', 'Snowy', 'Low Visibility', 'Cloudy', 'Clear']
+
+      - name: dbt_load_run_time
+        description: ETL_Data_Load_Date_Time
