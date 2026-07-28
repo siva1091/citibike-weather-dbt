@@ -2,7 +2,7 @@
 # Name your project! Project names should contain only lowercase characters
 # and underscores. A good package name should reflect your organization's
 # name or the intended use of these models
-name: 'my_new_project'
+name: 'citibike_weather_dbt'
 version: '1.0.0'
 config-version: 2
 
@@ -36,7 +36,27 @@ clean-targets:         # directories to be removed by `dbt clean`
 # using the `{{ config(...) }}` macro.
 
 models:
-  my_new_project:
-    # Applies to all files under models/example/
-    example:
+  citibike_weather_dbt:
+    staging:
+      +schema: "STAGING"
+      +materialized: view
+      +tags: ['staging']
+
+    intermediate:
+      +schema: "INTERMEDIATE"
       +materialized: table
+      +tags: ['intermediate']
+
+    marts:
+      +schema: "MARTS"
+      +materialized: incremental
+      +tags: ['marts']
+
+snapshots:
+  citibike_weather_dbt:
+    +target_schema: "MARTS" 
+    +tags: ['marts']
+
+vars:
+  dim_date_start_date: "{{ env_var('DBT_DIM_DATE_START_DATE', '2010-01-01') }}"
+  dim_date_end_date: "{{ env_var('DBT_DIM_DATE_END_DATE', '2030-01-01') }}"      

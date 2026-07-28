@@ -1,0 +1,83 @@
+version: 2
+
+models:
+  - name: stg_citibike__trips
+    description:
+      Cleaned, typed staging model for Citibike trips. Casts raw string
+      columns to proper types, trims text fields, converts empty strings
+      to null. One row per trip.
+    columns:
+      - name: trip_key
+        description: Surrogate key generated from start/stop time, bike id, and start station id.
+        tests:
+          - unique
+          - not_null
+
+      - name: trip_duration_sec
+        description: Trip duration in seconds.
+        tests:
+          - not_null
+
+      - name: start_ts
+        description: Trip start timestamp (TIMESTAMP_NTZ, no timezone — NYC wall-clock time as given by source).
+        tests:
+          - not_null
+
+      - name: stop_ts
+        description: Trip end timestamp (TIMESTAMP_NTZ, no timezone — NYC wall-clock time as given by source).
+        tests:
+          - not_null
+
+      - name: start_station_id
+        description: Numeric ID of the station where the trip began.
+        tests:
+          - not_null
+
+      - name: start_station_name
+        description: Name of the station where the trip began.
+
+      - name: start_station_latitude
+        description: Latitude of the start station.
+
+      - name: start_station_longitude
+        description: Longitude of the start station.
+
+      - name: end_station_id
+        description: Numeric ID of the station where the trip ended.
+        tests:
+          - not_null:
+              config:
+                severity: warn          
+
+      - name: end_station_name
+        description: Name of the station where the trip ended.
+
+      - name: end_station_latitude
+        description: Latitude of the end station.
+
+      - name: end_station_longitude
+        description: Longitude of the end station.
+
+      - name: bike_id
+        description: Numeric ID of the bike used for the trip.
+        tests:
+          - not_null
+
+      - name: user_type
+        description: Rider type — Subscriber (annual/monthly member) or Customer (short-term pass).
+
+      - name: birth_year
+        description: Rider's self-reported birth year. Frequently null, especially for Customer trips — not tested for completeness.
+
+      - name: gender_code
+        description: "Source-encoded gender: 0 = unknown, 1 = male, 2 = female."
+        tests:
+          - accepted_values:
+             arguments:
+              values: [0, 1, 2]
+
+      - name: membership_plan_type
+        description:
+          Membership/plan type label. Only populated for 2018 trips in this
+          source dataset — null for all other years. Not tested for completeness
+          since nulls are expected and structural, not a data quality issue.

@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: int_weather_daily
+    description: 
+      Daily weather rollup from stg_weather__nyc. Sub-daily readings are
+      bucketed into 5 broad categories (Rainy, Snowy, Low Visibility,
+      Cloudy, Clear), and the dominant_condition for each day is the
+      category with the most readings, with ties broken by a fixed
+      disruption-severity order (Rainy > Snowy > Low Visibility >
+      Cloudy > Clear) rather than an alphabetical or non-deterministic
+      pick. One row per calendar date.
+    columns:
+      - name: weather_date
+        description: Calendar date (derived from reading_ts) that this row summarizes.
+        tests:
+          - unique
+          - not_null
+
+      - name: avg_temp_c
+        description: Average temperature in Celsius across all readings for the day.
+        tests:
+          - not_null
+
+      - name: min_temp_c
+        description: Minimum of the daily temp_min_c readings for the day.
+
+      - name: max_temp_c
+        description: Maximum of the daily temp_max_c readings for the day.
+
+      - name: avg_humidity_pct
+        description: Average humidity percentage across all readings for the day.
+
+      - name: avg_wind_speed
+        description: Average wind speed across all readings for the day.
+
+      - name: avg_cloud_pct
+        description: Average cloud coverage percentage across all readings for the day.
+
+      - name: reading_count
+        description: Number of weather readings that contributed to this day's summary.
+        tests:
+          - not_null
+
+      - name: had_precipitation
+        description: >
+          1 if any reading that day had weather_main in
+          (Rain, Snow, Drizzle, Thunderstorm, Squall), else 0.
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+
+      - name: dominant_condition
+        description: >
+          The weather category (Rainy, Snowy, Low Visibility, Cloudy,
+          Clear) with the most readings that day; ties broken by
+          disruption-severity order.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Rainy', 'Snowy', 'Low Visibility', 'Cloudy', 'Clear']
+                
+      - name: dbt_load_run_time
+        description: ETL_Data_Load_Date_Time                

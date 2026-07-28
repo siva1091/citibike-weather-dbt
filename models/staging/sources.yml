@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: raw
+    description:
+      Bronze/raw layer — Citibike trip and NYC weather data loaded as-is
+      from S3 via external stage, untyped, no transformations applied.
+    database: "{{ target.database }}"
+    schema: RAW
+    tables:
+      - name: citibike_trips
+        description:
+          Raw Citibike trip records loaded from s3://snowflake-workshop-lab/japan/citibike-trips/.
+          All columns loaded as STRING for load fidelity; typing/cleaning
+          happens in stg_citibike__trips. Includes lineage columns
+          (_file_name, _file_row_number, _loaded_at).
+      - name: weather_nyc
+        description: >
+          Raw NYC weather readings loaded from s3://snowflake-workshop-lab/weather-nyc/
+          as VARIANT (raw_json). Source contains two distinct city_id values
+          both labeled "New York" — only city_id 5128581 (actual NYC
+          coordinates) is used downstream; 5128638 is excluded (state-centroid
+          coordinates, ~220 miles north). Also contains genuine duplicate
+          readings, deduplicated in staging.

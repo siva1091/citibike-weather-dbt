@@ -1,0 +1,94 @@
+version: 2
+
+models:
+  - name: stg_weather__nyc
+    description:
+      Cleaned NYC weather readings, filtered to the real NYC location
+      (city_id 5128581 — excludes 5128638 a different city ) deduplicated, temperature converted
+      from Kelvin to Celsius. All source fields retained for now; may be
+      trimmed once downstream/dashboard needs are confirmed.
+    columns:
+      - name: epoch_time
+        description: Raw Unix epoch timestamp of the reading, as given by source.
+
+      - name: reading_ts
+        description: Weather observation timestamp, converted from epoch_time.
+        tests:
+          - not_null
+          - unique
+
+      - name: city_id
+        description: Source city identifier.
+        tests:
+          - accepted_values:
+              arguments:
+                values: [5128581]
+
+      - name: city_name
+        description: Always "New York" after filtering — constant, kept for traceability.
+
+      - name: city_country
+        description: Always "US" — constant, kept for traceability.
+
+      - name: city_findname
+        description: Source's uppercase city label ("NEW YORK") — constant, kept for traceability.
+
+      - name: city_latitude
+        description: Fixed NYC coordinate (40.714272) — constant across all rows.
+
+      - name: city_longitude
+        description: Fixed NYC coordinate (-74.005966) — constant across all rows.
+
+      - name: city_zoom
+        description: Source map-zoom metadata field — constant, no analytical use, kept for completeness.
+
+      - name: temp_c
+        description: Temperature in Celsius (converted from source Kelvin).
+        tests:
+          - not_null
+
+      - name: temp_min_c
+        description: Minimum temperature in Celsius for this reading.
+
+      - name: temp_max_c
+        description: Maximum temperature in Celsius for this reading.
+
+      - name: humidity_pct
+        description: Humidity percentage.
+
+      - name: pressure_hpa
+        description: Atmospheric pressure in hPa.
+
+      - name: cloud_pct
+        description: Cloud coverage percentage.
+
+      - name: wind_speed
+        description: Wind speed.
+
+      - name: wind_deg
+        description: Wind direction in degrees.
+
+      - name: weather_condition_id
+        description: Source's numeric weather condition code for the dominant (first) condition.
+
+      - name: weather_main
+        description: Primary (first/dominant) weather condition category from the source array (Clear, Rain, Snow, Clouds, etc).
+        tests:
+          - not_null
+
+      - name: weather_description
+        description: Human-readable description of the dominant condition (e.g. "light rain").
+
+      - name: weather_icon
+        description: Source's icon filename code for the dominant condition — no analytical use, kept for completeness.
+
+      - name: weather_conditions_raw
+        description: >
+          Full weather[] array from the source, unflattened, in case a reading's
+          secondary conditions (e.g. Rain + Drizzle simultaneously) become relevant later.
+
+      - name: weather_condition_count
+        description: Number of simultaneous conditions reported in this reading (usually 1, sometimes 2+).
+
+      - name: _file_row_number
+        description: Source file row number, retained for lineage/dedup traceability.

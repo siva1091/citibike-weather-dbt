@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: int_stations
+    description: >
+      Incrementally-maintained distinct station list, derived from
+      stg_citibike__trips (combining start and end stations, deduped).
+      Exists so station_snapshot only has to diff against a small
+      table (~thousands of rows) instead of the full 61M-row trip
+      fact on every snapshot run. Incremental filter uses the minimum
+      last_seen_ts across existing stations as a conservative watermark,
+      to avoid skipping a station with no recent trips while a
+      different station has new ones.
+    columns:
+      - name: station_id
+        description: Natural station identifier.
+        tests:
+          - unique
+          - not_null
+
+      - name: station_name
+        description: Most recently observed name for this station.
+        tests:
+          - not_null
+
+      - name: latitude
+        description: Most recently observed latitude for this station.
+
+      - name: longitude
+        description: Most recently observed longitude for this station.
+
+      - name: last_seen_ts
+        description: >
+          Timestamp of the most recent trip (start or stop) that
+          referenced this station. Used as the incremental watermark
+          for this model's own subsequent runs.
+        tests:
+          - not_null
+
+      - name: dbt_load_run_time
+        description: ETL_Data_Load_Date_Time          

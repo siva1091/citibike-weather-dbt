@@ -1,0 +1,49 @@
+version: 2
+
+snapshots:
+  - name: dim_station
+    description: >
+      Type 2 SCD dimension for stations, built directly into the MARTS
+      schema as dim_station (via target_schema + alias config — no
+      separate wrapper model). Source is stg_citibike__trips, deduped
+      to distinct start/end stations. Uses the 'check' strategy on
+      station_name/latitude/longitude — a new version is recorded only
+      when one of those values actually changes for a given station_id.
+      Metadata columns renamed via snapshot_meta_column_names for
+      cleaner downstream consumption.
+    columns:
+      - name: station_id
+        description: Natural station identifier from the source. Not unique alone — a station has one row per version.
+        tests:
+          - not_null
+
+      - name: station_name
+        description: Station name at this version.
+        tests:
+          - not_null
+
+      - name: latitude
+        description: Station latitude at this version.
+
+      - name: longitude
+        description: Station longitude at this version.
+
+      - name: valid_from
+        description: Timestamp this version of the station record became active.
+        tests:
+          - not_null
+
+      - name: valid_to
+        description: Timestamp this version was superseded, or null if it's the current version.
+
+      - name: d_station_key
+        description: Unique surrogate key per station row-version (renamed from dbt's default dbt_scd_id).
+        tests:
+          - unique
+          - not_null
+
+      - name: updated_at
+        description: dbt-managed timestamp of when this snapshot row was last processed (renamed from dbt_updated_at).
+
+      - name: dbt_load_run_time
+        description: ETL_Data_Load_Date_Time

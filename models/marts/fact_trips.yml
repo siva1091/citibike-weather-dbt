@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: fact_trips
+    description: >
+      Trip-grain fact table, incrementally loaded from stg_citibike__trips
+      using delete+insert strategy (only trips newer than the current max
+      start_ts are reprocessed each run). One row per trip. Joins to
+      dim_date via start_date_key and to dim_station (station_snapshot)
+      via start_station_id/end_station_id as a role-playing dimension.
+    columns:
+      - name: trip_key
+        description: Surrogate key from staging, unique per trip.
+        tests:
+          - unique
+          - not_null
+
+      - name: start_date_key
+        description: FK to dim_date (YYYYMMDD), based on trip start date. Falls back to 19000101 if start_ts is ever null.
+        tests:
+          - not_null
+
+      - name: start_ts
+        description: Trip start timestamp.
+        tests:
+          - not_null
+
+      - name: stop_ts
+        description: Trip end timestamp.
+        tests:
+          - not_null
+
+      - name: trip_duration_sec
+        description: Trip duration in seconds.
+        tests:
+          - not_null
+
+      - name: start_station_id
+        description: FK to dim_station (start location). -1 if genuinely missing in source.
+        tests:
+          - not_null
+
+      - name: end_station_id
+        description: FK to dim_station (end location). -1 if genuinely missing in source.
+        tests:
+          - not_null
+
+      - name: bike_id
+        description: ID of the bike used.
+
+      - name: user_type
+        description: Subscriber or Customer.
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Subscriber', 'Customer']
+
+      - name: birth_year
+        description: Rider's self-reported birth year. Frequently null, especially for Customer trips.
+
+      - name: gender_code
+        description: "Source-encoded gender: 0 = unknown, 1 = male, 2 = female."
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2]
+
+      - name: membership_plan_type
+        description: Membership/plan type label. Only populated for 2018 trips — null for all other years.
+
+      - name: dbt_load_run_time
+        description: ETL_Data_Load_Date_Time

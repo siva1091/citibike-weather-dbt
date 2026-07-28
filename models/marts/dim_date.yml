@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: dim_date
+    description:
+      Type 1 date dimension. Rebuilt via incremental delete+insert on
+      every run (no time-window filter, so the full range regenerates
+      each time), with the date range controlled by dim_date_start_date/
+      dim_date_end_date vars (sourced from env vars, default 2013-01-01
+      to 2025-01-01). Includes one synthetic "unknown date" row
+      (date_key=19000101) so fact tables can safely reference an
+      unknown/missing date without breaking joins.
+    columns:
+      - name: date_key
+        description: Surrogate key in YYYYMMDD numeric format. 19000101 represents "unknown date".
+        tests:
+          - unique
+          - not_null
+
+      - name: date_day
+        description: The actual calendar date. 1900-01-01 for the unknown-date row.
+        tests:
+          - unique
+          - not_null
+
+      - name: day_name
+        description: Full weekday name (e.g. "Monday"). "Unknown" for the dummy row.
+
+      - name: day_of_week_num
+        description: Numeric day of week (0=Sunday). Null for the unknown-date row.
+
+      - name: is_weekend
+        description: True for Saturday/Sunday. False for the unknown-date row.
+        tests:
+          - not_null
+
+      - name: month_name
+        description: Full month name. "Unknown" for the dummy row.
+
+      - name: month_num
+        description: Month number (1-12). Null for the unknown-date row.
+
+      - name: quarter_num
+        description: Calendar quarter (1-4). Null for the unknown-date row.
+
+      - name: year_num
+        description: Calendar year. 1900 for the unknown-date row.
+        tests:
+          - not_null
+
+      - name: season
+        description: Winter/Spring/Summer/Fall, or "Unknown" for the dummy row.
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Winter', 'Spring', 'Summer', 'Fall', 'Unknown']
+
+      - name: dbt_load_run_time
+        description: ETL_Data_Load_Date_Time
